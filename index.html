@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Yılımız</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           1. TEMEL DEĞİŞKENLER VE GECE ATMOSFERİ
+           ========================================================================== */
+        :root {
+            --sky-top: #060918;
+            --sky-mid: #0b1126;
+            --sky-bot: #0f1730;
+
+            /* Sıcak Fildişi / Krem Zarf Renkleri */
+            --env-cream-light: #faf2e4;
+            --env-cream-mid: #f2e4ce;
+            --env-cream-dark: #e6d4b8;
+            --env-inside-lining: #cbb18a;
+            --env-gold-border: rgba(188, 146, 78, 0.55);
+
+            /* Bordo Balmumu Mühür & Altın Detay */
+            --wax-crimson: #9b1b30;
+            --wax-crimson-dark: #690e1e;
+            --wax-crimson-light: #be2a42;
+            --gold-foil: #e8c77b;
+
+            /* Mektup Kağıdı */
+            --parchment-bg: #fffcf5;
+            --parchment-ink: #241b18;
+            --parchment-accent: #7a1829;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 38%, #151f42 0%, var(--sky-mid) 54%, var(--sky-top) 100%);
+            font-family: 'Lora', Georgia, serif;
+            color: #faf5ec;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Arka Plan Yıldız ve Kar Taneleri */
+        #sky-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Ortadaki Yumuşak Sıcak Işık Halesi */
+        .ambient-halo {
+            position: fixed;
+            top: 44%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 66vw;
+            height: 66vw;
+            max-width: 720px;
+            max-height: 720px;
+            background: radial-gradient(circle, rgba(232, 199, 123, 0.11) 0%, rgba(155, 27, 48, 0.07) 42%, transparent 72%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ==========================================================================
+           2. ANA SAHNE, YAZISIZ 6 FOTOĞRAF VE ZARF / MEKTUP
+           ========================================================================== */
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .photos-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Yazısız, dört kenarı eşit ince çerçeveli fotoğraf kartları */
+        .photo-card {
+            position: absolute;
+            top: 44%;
+            left: 50%;
+            background: #faf5ec;
+            padding: 5px;
+            border-radius: 4px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(232, 199, 123, 0.32);
+            transform: translate(-50%, -50%) scale(0.1) rotate(0deg);
+            opacity: 0;
+            pointer-events: none;
+            cursor: pointer;
+            transition:
+                transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.45s ease,
+                box-shadow 0.3s ease;
+            will-change: transform, opacity;
+        }
+
+        /* 5 Yatay (4:3) ve 1 Dik (3:4) oran */
+        .photo-card.is-landscape {
+            width: clamp(180px, 16.8vw, 238px);
+            aspect-ratio: 4 / 3;
+        }
+
+        .photo-card.is-portrait {
+            width: clamp(154px, 14.2vw, 198px);
+            aspect-ratio: 3 / 4;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 25%;
+            display: block;
+            border-radius: 2px;
+            background: #181d33;
+        }
+
+        .stage.is-open .photo-card {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* MASAÜSTÜ KONUMLARI: Kapak tamamen açıldıktan sonra (0.60s+) etrafa yayılır */
+        /* Photo 1: Sol Üst (Yatay) */
+        .stage.is-open .photo-card[data-index="0"] {
+            transform: translate(calc(-50% - clamp(305px, 28.5vw, 405px)), calc(-50% - clamp(132px, 20.5vh, 192px))) scale(1) rotate(-5deg);
+            transition-delay: 0.62s;
+        }
+        /* Photo 2: Sol Orta (Yatay) */
+        .stage.is-open .photo-card[data-index="1"] {
+            transform: translate(calc(-50% - clamp(325px, 32vw, 460px)), calc(-50% - 6px)) scale(1) rotate(3deg);
+            transition-delay: 0.70s;
+        }
+        /* Photo 3: Sol Alt (Yatay) */
+        .stage.is-open .photo-card[data-index="2"] {
+            transform: translate(calc(-50% - clamp(300px, 28vw, 395px)), calc(-50% + clamp(120px, 19vh, 176px))) scale(1) rotate(-4deg);
+            transition-delay: 0.78s;
+        }
+
+        /* Photo 4: Sağ Üst (Yatay) */
+        .stage.is-open .photo-card[data-index="3"] {
+            transform: translate(calc(-50% + clamp(305px, 28.5vw, 405px)), calc(-50% - clamp(132px, 20.5vh, 192px))) scale(1) rotate(4deg);
+            transition-delay: 0.66s;
+        }
+        /* Photo 5: Sağ Orta (TEK DİK FOTOĞRAF) */
+        .stage.is-open .photo-card[data-index="4"] {
+            transform: translate(calc(-50% + clamp(325px, 32vw, 460px)), calc(-50% - 6px)) scale(1) rotate(-3deg);
+            transition-delay: 0.74s;
+        }
+        /* Photo 6: Sağ Alt (Yatay) */
+        .stage.is-open .photo-card[data-index="5"] {
+            transform: translate(calc(-50% + clamp(300px, 28vw, 395px)), calc(-50% + clamp(120px, 19vh, 176px))) scale(1) rotate(5deg);
+            transition-delay: 0.82s;
+        }
+
+        /* Fotoğraf Hover Yakınlaştırma */
+        .stage.is-open .photo-card[data-index="0"]:hover {
+            z-index: 40;
+            transition-delay: 0s;
+            transform: translate(calc(-50% - clamp(305px, 28.5vw, 405px)), calc(-50% - clamp(132px, 20.5vh, 192px) - 5px)) scale(1.07) rotate(-1.5deg);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 18px rgba(232, 199, 123, 0.45);
+        }
+        .stage.is-open .photo-card[data-index="1"]:hover {
+            z-index: 40;
+            transition-delay: 0s;
+            transform: translate(calc(-50% - clamp(325px, 32vw, 460px)), calc(-50% - 11px)) scale(1.07) rotate(1deg);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 18px rgba(232, 199, 123, 0.45);
+        }
+        .stage.is-open .photo-card[data-index="2"]:hover {
+            z-index: 40;
+            transition-delay: 0s;
+            transform: translate(calc(-50% - clamp(300px, 28vw, 395px)), calc(-50% + clamp(120px, 19vh, 176px) - 5px)) scale(1.07) rotate(-1deg);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 18px rgba(232, 199, 123, 0.45);
+        }
+        .stage.is-open .photo-card[data-index="3"]:hover {
+            z-index: 40;
+            transition-delay: 0s;
+            transform: translate(calc(-50% + clamp(305px, 28.5vw, 405px)), calc(-50% - clamp(132px, 20.5vh, 192px) - 5px)) scale(1.07) rotate(1.5deg);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 18px rgba(232, 199, 123, 0.45);
+        }
+        .stage.is-open .photo-card[data-index="4"]:hover {
+            z-index: 40;
+            transition-delay: 0s;
+            transform: translate(calc(-50% + clamp(325px, 32vw, 460px)), calc(-50% - 11px)) scale(1.07) rotate(-1deg);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 18px rgba(232, 199, 123, 0.45);
+        }
+        .stage.is-open .photo-card[data-index="5"]:hover {
+            z-index: 40;
+            transition-delay: 0s;
+            transform: translate(calc(-50% + clamp(300px, 28vw, 395px)), calc(-50% + clamp(120px, 19vh, 176px) - 5px)) scale(1.07) rotate(1.5deg);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78), 0 0 18px rgba(232, 199, 123, 0.45);
+        }
+
+        /* ==========================================================================
+           3. SICAK FİLDİŞİ / KREM ZARF VE BORDO BALMUMU MÜHÜR (TOP: 44%)
+           ========================================================================== */
+        .envelope-anchor {
+            position: fixed;
+            top: 44%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+        }
+
+        /* Kapak tamamen açıldıktan sonra (0.56s) mektuba yer açmak için zarf yumuşakça aşağı kayar */
+        .stage.is-open .envelope-anchor {
+            transform: translate(-50%, calc(-50% + 132px));
+            transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.56s;
+        }
+
+        .envelope-float {
+            width: 316px;
+            height: 206px;
+            animation: gentleFloat 4.2s ease-in-out infinite;
+        }
+
+        .stage.is-open .envelope-float,
+        .stage.is-closing .envelope-float {
+            animation: none;
+            transform: none;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #bfa27a 0%, var(--env-inside-lining) 100%);
+            border-radius: 8px;
+            box-shadow:
+                0 24px 52px rgba(0, 0, 0, 0.65),
+                0 0 32px rgba(232, 199, 123, 0.2);
+            cursor: pointer;
+        }
+
+        .stage.is-open .envelope,
+        .stage.is-closing .envelope {
+            cursor: default;
+        }
+
+        /* ==========================================================================
+           AŞAMALI MEKTUP ANİMASYONU:
+           - AÇILIRKEN: Kapak 0.04s-0.56s arası akıcı biçimde açılır -> Mektup 0.56s'de çıkar
+           - KAPANIRKEN: Mektup 0.00s-0.90s arası içine girer -> Kapak 0.90s-1.42s arası akıcı kapanır
+           ========================================================================== */
+        .letter-card {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            width: 284px;
+            height: 172px;
+            margin-left: -142px;
+            transform: translateY(0px);
+            background-color: var(--parchment-bg);
+            background-image:
+                linear-gradient(90deg, transparent 20px, rgba(155, 27, 48, 0.14) 20px, rgba(155, 27, 48, 0.14) 21px, transparent 21px),
+                radial-gradient(circle at top right, rgba(232, 199, 123, 0.18), transparent 60%);
+            border-radius: 6px;
+            border: 1px solid rgba(188, 146, 78, 0.55);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .stage.is-open .letter-card {
+            animation: letterEmergeDesktop 1.0s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+        }
+
+        .stage.is-closing .letter-card {
+            animation: letterFoldBackDesktop 0.90s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
+        }
+
+        @keyframes letterEmergeDesktop {
+            0% {
+                z-index: 4;
+                width: 284px;
+                margin-left: -142px;
+                height: 172px;
+                transform: translateY(0px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            }
+            40% {
+                z-index: 4;
+                width: 290px;
+                margin-left: -145px;
+                height: 184px;
+                transform: translateY(-204px);
+                box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+            }
+            41% {
+                z-index: 25;
+            }
+            100% {
+                z-index: 25;
+                width: 476px;
+                margin-left: -238px;
+                height: var(--letter-open-height, 396px);
+                transform: translateY(-102px);
+                box-shadow: 0 26px 64px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(232, 199, 123, 0.55);
+            }
+        }
+
+        @keyframes letterFoldBackDesktop {
+            0% {
+                z-index: 25;
+                width: 476px;
+                margin-left: -238px;
+                height: var(--letter-open-height, 396px);
+                transform: translateY(-102px);
+                box-shadow: 0 26px 64px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(232, 199, 123, 0.55);
+            }
+            55% {
+                z-index: 25;
+                width: 290px;
+                margin-left: -145px;
+                height: 184px;
+                transform: translateY(-204px);
+                box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+            }
+            56% {
+                z-index: 4;
+            }
+            100% {
+                z-index: 3;
+                width: 284px;
+                margin-left: -142px;
+                height: 172px;
+                transform: translateY(0px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            }
+        }
+
+        .letter-content {
+            position: relative;
+            width: 100%;
+            padding: 22px 28px 22px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            opacity: 0;
+            transition: opacity 0.22s ease 0s;
+        }
+
+        .stage.is-open .letter-content {
+            opacity: 1;
+            transition: opacity 0.42s ease 1.12s;
+        }
+
+        .close-letter-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(122, 24, 41, 0.25);
+            background: var(--parchment-bg);
+            color: var(--parchment-accent);
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.22s ease;
+        }
+
+        .close-letter-btn:hover {
+            background: var(--parchment-accent);
+            color: #fffbf3;
+            transform: scale(1.06);
+        }
+
+        /* Çizgili Defter Satırları: Her 28px satırın tam altına hizalı */
+        .letter-paragraphs {
+            width: 100%;
+            overflow-y: visible;
+            font-family: 'Lora', Georgia, serif;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 28px;
+            color: var(--parchment-ink);
+            user-select: text;
+            text-rendering: optimizeLegibility;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                rgba(176, 138, 86, 0.36) 27px,
+                rgba(176, 138, 86, 0.36) 28px
+            );
+            background-size: 100% 28px;
+            background-position: 0 2px;
+            background-attachment: local;
+        }
+
+        .letter-greeting {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 23px;
+            font-weight: 700;
+            line-height: 28px;
+            color: var(--parchment-accent);
+            padding: 0 32px 0 0;
+            margin: 0 0 28px 0;
+            text-rendering: optimizeLegibility;
+        }
+
+        .letter-paragraphs p {
+            margin: 0 0 28px 0;
+            padding: 0;
+        }
+
+        .letter-paragraphs p:last-child {
+            margin-bottom: 0;
+        }
+
+        .letter-paragraphs::-webkit-scrollbar {
+            width: 4px;
+        }
+        .letter-paragraphs::-webkit-scrollbar-track {
+            background: rgba(188, 146, 78, 0.1);
+            border-radius: 4px;
+        }
+        .letter-paragraphs::-webkit-scrollbar-thumb {
+            background: rgba(122, 24, 41, 0.3);
+            border-radius: 4px;
+        }
+
+        /* Zarfın Yan Üçgen Kanatları (Fildişi / Krem) */
+        .envelope-sides {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            pointer-events: none;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .envelope-sides::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--env-cream-light) 0%, var(--env-cream-dark) 100%);
+            clip-path: polygon(0 0, 52% 54%, 0 100%);
+        }
+
+        .envelope-sides::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, var(--env-cream-light) 0%, var(--env-cream-dark) 100%);
+            clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+        }
+
+        /* Zarfın Alt Üçgen Cebi */
+        .envelope-bottom {
+            position: absolute;
+            inset: 0;
+            z-index: 7;
+            pointer-events: none;
+            border-radius: 0 0 8px 8px;
+            background: linear-gradient(0deg, #e2cfb1 0%, var(--env-cream-light) 100%);
+            clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+            filter: drop-shadow(0 -2px 4px rgba(92, 68, 38, 0.14));
+        }
+
+        /* Antik Altın Folyo Kenar Çerçevesi */
+        .envelope-gold-trim {
+            position: absolute;
+            inset: 0;
+            z-index: 8;
+            pointer-events: none;
+            border-radius: 8px;
+            border: 1.5px solid var(--env-gold-border);
+            box-shadow: inset 0 0 0 4px rgba(250, 242, 228, 0.35);
+        }
+
+        /* Zarfın Açılan Üst Kapağı (Ara duraksama olmadan tek eğride akıcı açılıp kapanır) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: linear-gradient(180deg, #fcf6eb 0%, #e5d0af 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: 50% 0%;
+            transform: perspective(1200px) rotateX(0deg);
+            z-index: 10;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        /* Açılış: 0.04s'de başlar, 0.56s'de tek akışla tamamlanır; tam ortada (0.30s) arkaya geçer */
+        .stage.is-open .envelope-flap {
+            animation: flapOpenRotate 0.52s cubic-bezier(0.35, 0, 0.25, 1) 0.04s both;
+            z-index: 2;
+            transition: z-index 0s linear 0.30s;
+        }
+
+        /* Kapanış: Mektup 0.90s'de içeri girene kadar açık bekler, 0.90s-1.42s arası tek akışla kapanır */
+        .stage.is-closing .envelope-flap {
+            animation: flapCloseRotate 0.52s cubic-bezier(0.35, 0, 0.25, 1) 0.90s both;
+            z-index: 10;
+            transition: z-index 0s linear 1.16s;
+        }
+
+        @keyframes flapOpenRotate {
+            0% {
+                transform: perspective(1200px) rotateX(0deg);
+            }
+            100% {
+                transform: perspective(1200px) rotateX(180deg);
+            }
+        }
+
+        @keyframes flapCloseRotate {
+            0% {
+                transform: perspective(1200px) rotateX(180deg);
+            }
+            100% {
+                transform: perspective(1200px) rotateX(0deg);
+            }
+        }
+
+        /* Bordo Balmumu Mühür (Nefes Alan Nabız Efekti) */
+        .wax-seal {
+            position: absolute;
+            top: 53%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, var(--wax-crimson-light) 0%, var(--wax-crimson) 55%, var(--wax-crimson-dark) 100%);
+            box-shadow:
+                0 6px 16px rgba(0, 0, 0, 0.45),
+                inset 0 0 0 3px rgba(232, 199, 123, 0.35),
+                inset 0 2px 5px rgba(255, 190, 200, 0.35);
+            z-index: 12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: sealBreathe 2.8s ease-in-out infinite;
+            transition: transform 0.28s ease, opacity 0.24s ease;
+        }
+
+        @keyframes sealBreathe {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(232, 199, 123, 0.35), 0 0 0 0 rgba(155, 27, 48, 0.45);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.06);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 0 0 3px rgba(232, 199, 123, 0.55), 0 0 18px 4px rgba(155, 27, 48, 0.35);
+            }
+        }
+
+        .wax-seal svg {
+            width: 27px;
+            height: 27px;
+            fill: var(--gold-foil);
+            filter: drop-shadow(0 1px 1px rgba(60, 5, 15, 0.6));
+        }
+
+        .envelope:hover .wax-seal {
+            animation-play-state: paused;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .stage.is-open .wax-seal {
+            animation: none;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.35);
+            pointer-events: none;
+            transition: transform 0.22s ease 0s, opacity 0.20s ease 0s;
+        }
+
+        .stage.is-closing .wax-seal {
+            animation: none;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: none;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 1.40s, opacity 0.24s ease 1.40s;
+        }
+
+        /* ==========================================================================
+           4. ALT KISIMDAKİ KISA VE ARALIKLI BOTANİK BAHÇE (HTML5 CANVAS)
+           ========================================================================== */
+        #garden-canvas {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 28vh;
+            min-height: 170px;
+            max-height: 260px;
+            z-index: 30;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           5. FOTOĞRAF BÜYÜTME (LIGHTBOX) MODALI
+           ========================================================================== */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 9, 24, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.32s ease;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-frame {
+            background: #faf5ec;
+            padding: 8px;
+            border-radius: 6px;
+            box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(232, 199, 123, 0.45);
+            transform: scale(0.88);
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .lightbox.active .lightbox-frame {
+            transform: scale(1);
+        }
+
+        .lightbox-frame img {
+            max-width: 86vw;
+            max-height: 80vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 3px;
+        }
+
+        /* ==========================================================================
+           6. MOBİL VE TABLET RESPONSIVE DÜZENİ
+           ========================================================================== */
+        @media (max-width: 900px) {
+            .photos-layer {
+                z-index: 26;
+            }
+
+            .envelope-anchor {
+                top: 43%;
+            }
+
+            .envelope-float {
+                width: 224px;
+                height: 146px;
+            }
+
+            .stage.is-open .envelope-anchor {
+                transform: translate(-50%, calc(-50% + 152px));
+            }
+
+            .letter-card {
+                bottom: 12px;
+                width: 198px;
+                height: 120px;
+                margin-left: -99px;
+                background-image:
+                    linear-gradient(90deg, transparent 14px, rgba(155, 27, 48, 0.14) 14px, rgba(155, 27, 48, 0.14) 15px, transparent 15px),
+                    radial-gradient(circle at top right, rgba(232, 199, 123, 0.18), transparent 60%);
+            }
+
+            .stage.is-open .letter-card {
+                animation: letterEmergeMobile 1.0s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+            }
+
+            .stage.is-closing .letter-card {
+                animation: letterFoldBackMobile 0.90s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
+            }
+
+            @keyframes letterEmergeMobile {
+                0% {
+                    z-index: 4;
+                    width: 198px;
+                    margin-left: -99px;
+                    height: 120px;
+                    transform: translateY(0px);
+                }
+                40% {
+                    z-index: 4;
+                    width: 204px;
+                    margin-left: -102px;
+                    height: 132px;
+                    transform: translateY(-150px);
+                }
+                41% {
+                    z-index: 25;
+                }
+                100% {
+                    z-index: 25;
+                    width: clamp(174px, calc(100vw - 184px), 280px);
+                    margin-left: calc(clamp(174px, calc(100vw - 184px), 280px) / -2);
+                    height: 40vh;
+                    transform: translateY(-144px);
+                }
+            }
+
+            @keyframes letterFoldBackMobile {
+                0% {
+                    z-index: 25;
+                    width: clamp(174px, calc(100vw - 184px), 280px);
+                    margin-left: calc(clamp(174px, calc(100vw - 184px), 280px) / -2);
+                    height: 40vh;
+                    transform: translateY(-144px);
+                }
+                55% {
+                    z-index: 25;
+                    width: 204px;
+                    margin-left: -102px;
+                    height: 132px;
+                    transform: translateY(-150px);
+                }
+                56% {
+                    z-index: 4;
+                }
+                100% {
+                    z-index: 3;
+                    width: 198px;
+                    margin-left: -99px;
+                    height: 120px;
+                    transform: translateY(0px);
+                }
+            }
+
+            .letter-content {
+                height: 100%;
+                padding: 16px 14px 16px 20px;
+            }
+
+            .close-letter-btn {
+                top: 8px;
+                right: 8px;
+                width: 24px;
+                height: 24px;
+                font-size: 16px;
+            }
+
+            .letter-greeting {
+                font-size: 18.5px;
+                line-height: 24px;
+                padding-right: 26px;
+                margin-bottom: 24px;
+            }
+
+            .letter-paragraphs {
+                height: 100%;
+                overflow-y: auto;
+                padding-right: 4px;
+                font-size: 13.2px;
+                line-height: 24px;
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 23px,
+                    rgba(176, 138, 86, 0.36) 23px,
+                    rgba(176, 138, 86, 0.36) 24px
+                );
+                background-size: 100% 24px;
+            }
+
+            .letter-paragraphs p {
+                margin-bottom: 24px;
+            }
+
+            .photo-card {
+                padding: 3px;
+            }
+
+            .photo-card.is-landscape {
+                width: clamp(66px, 19.5vw, 92px);
+            }
+
+            .photo-card.is-portrait {
+                width: clamp(58px, 17vw, 80px);
+            }
+
+            /* Mobilde 3 sol ve 3 sağ fotoğraf ekran kenarlarına eşit (8px) hizalanıp mektubun iki yanında tamamen görünür */
+            .stage.is-open .photo-card[data-index="0"] {
+                transform: translate(calc(-50vw + 8px), calc(-50% - 21vh)) scale(1) rotate(-5deg);
+            }
+            .stage.is-open .photo-card[data-index="1"] {
+                transform: translate(calc(-50vw + 8px), calc(-50% - 7vh)) scale(1) rotate(3deg);
+            }
+            .stage.is-open .photo-card[data-index="2"] {
+                transform: translate(calc(-50vw + 8px), calc(-50% + 7vh)) scale(1) rotate(-4deg);
+            }
+
+            .stage.is-open .photo-card[data-index="3"] {
+                transform: translate(calc(50vw - 100% - 8px), calc(-50% - 21vh)) scale(1) rotate(4deg);
+            }
+            .stage.is-open .photo-card[data-index="4"] {
+                transform: translate(calc(50vw - 100% - 13px), calc(-50% - 7vh)) scale(1) rotate(-3deg);
+            }
+            .stage.is-open .photo-card[data-index="5"] {
+                transform: translate(calc(50vw - 100% - 8px), calc(-50% + 7vh)) scale(1) rotate(5deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Yıldızlı Gece Gökyüzü ve Hafif Kar Taneleri -->
+    <canvas id="sky-canvas"></canvas>
+    <div class="ambient-halo"></div>
+
+    <!-- Ana Sahne (Üst kısımda hiçbir başlık/yazı kutusu yok) -->
+    <main class="stage" id="mainStage">
+
+        <!-- Zarf Açıldığında Sağa ve Sola Yayılan 6 Yazısız Fotoğraf -->
+        <div class="photos-layer" id="photosLayer"></div>
+
+        <!-- Ortadaki Sıcak Krem/Fildişi Zarf ve Bordo Balmumu Mühür -->
+        <div class="envelope-anchor">
+            <div class="envelope-float">
+                <div class="envelope" id="envelopeBox" role="button" tabindex="0" aria-label="Mektubu aç">
+                    
+                    <!-- Açılan Üst Kapak -->
+                    <div class="envelope-flap"></div>
+
+                    <!-- Zarfın İçinden Yükselen Çizgili Defter Mektup Kağıdı -->
+                    <article class="letter-card" id="letterCard">
+                        <div class="letter-content">
+                            <button type="button" class="close-letter-btn" id="closeLetterBtn" aria-label="Mektubu kapat">&times;</button>
+                            <div class="letter-paragraphs" id="letterParagraphs">
+                                <h2 class="letter-greeting" id="letterGreeting">Canım Sevgilim,</h2>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Zarfın Ön Cephesi, Alt Üçgeni ve Altın Kenar Detayı -->
+                    <div class="envelope-sides"></div>
+                    <div class="envelope-bottom"></div>
+                    <div class="envelope-gold-trim"></div>
+
+                    <!-- Bordo Balmumu Mühür (Altın Kalp İşlemeli) -->
+                    <div class="wax-seal">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Alt Kısımda Kısa Boylu, Geniş Aralıklı Botanik Çiçek Bahçesi -->
+    <canvas id="garden-canvas"></canvas>
+
+    <!-- Fotoğraf Büyütme Penceresi -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-frame">
+            <img id="lightboxImg" src="" alt="">
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           BURADAN YAZINI, BAŞLIĞINI VE 6 FOTOĞRAFINI KOLAYCA DEĞİŞTİREBİLİRSİN
+           ========================================================================== */
+        function createFallbackSvg(orientation, c1, c2, motif) {
+            const isPortrait = orientation === "portrait";
+            const w = isPortrait ? 360 : 480;
+            const h = isPortrait ? 480 : 360;
+            const cx = w / 2;
+            const cy = h / 2;
+
+            let art = "";
+            if (motif === 1) {
+                art = `<circle cx="${cx}" cy="${cy}" r="76" fill="rgba(250,242,228,0.12)"/><path d="M${cx} ${cy - 22} c-15-19-40-6-40 15 0 21 40 42 40 42 s40-21 40-42 c0-21-25-34-40-15z" fill="#e8c77b" opacity="0.88"/>`;
+            } else if (motif === 2) {
+                art = `<circle cx="${cx + 15}" cy="${cy - 52}" r="26" fill="#faf2e4" opacity="0.85"/><polygon points="0,${h} ${w * 0.35},${cy - 10} ${w * 0.72},${h}" fill="rgba(255,255,255,0.12)"/><polygon points="${w * 0.3},${h} ${w * 0.74},${cy - 30} ${w},${h}" fill="rgba(255,255,255,0.16)"/>`;
+            } else if (motif === 3) {
+                art = `<circle cx="${cx}" cy="${cy}" r="72" fill="#9b1b30" opacity="0.45"/><circle cx="${cx}" cy="${cy}" r="46" fill="#c7324b" opacity="0.75"/><circle cx="${cx}" cy="${cy}" r="22" fill="#f291a3" opacity="0.9"/>`;
+            } else if (motif === 4) {
+                art = `<polygon points="${cx},${cy - 60} ${cx + 13},${cy - 13} ${cx + 60},${cy} ${cx + 13},${cy + 13} ${cx},${cy + 60} ${cx - 13},${cy + 13} ${cx - 60},${cy} ${cx - 13},${cy - 13}" fill="#e8c77b" opacity="0.9"/>`;
+            } else if (motif === 5) {
+                art = `<circle cx="${cx - 24}" cy="${cy - 12}" r="18" fill="#f7dfd4"/><circle cx="${cx + 24}" cy="${cy - 8}" r="16" fill="#f7dfd4"/><path d="M${cx - 50} ${cy + 58} C${cx - 50} ${cy + 15} ${cx} ${cy + 15} ${cx} ${cy + 58} Z" fill="#9b1b30"/><path d="M${cx} ${cy + 58} C${cx} ${cy + 18} ${cx + 50} ${cy + 18} ${cx + 50} ${cy + 58} Z" fill="#2c446e"/>`;
+            } else {
+                art = `<circle cx="${cx - 32}" cy="${cy}" r="48" fill="rgba(232,199,123,0.25)"/><circle cx="${cx + 32}" cy="${cy}" r="48" fill="rgba(199,50,75,0.28)"/>`;
+            }
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>${art}</svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        const SURPRISE_CONFIG = {
+            letterGreeting: "Güzeller Güzeli Sevgilim,",
+            letterBody: [
+                "Takvimler yeni bir yıla dönerken şunu çok iyi biliyorum: Benim geleceğim, sadece senin elini tuttuğum yerde başlıyor.",
+                "Birlikte geçirdiğimiz bu 4 ayda, yarınlara dair kurduğum her hayalin, yaptığım her planın tam merkezine yerleştin, bundan sonra da hayatımın her köşesinde hep sen olacaksın. 2026'nın bana kazandırdığı en eşsiz hediye sensin ve bana verilen bu güzelliği ömrüm boyunca koruyacağım.",
+                "Birlikte büyüteceğimiz nice mutlu yıllarımıza. Seni her zaman çok seveceğim Cansumm 🤍"
+            ],
+
+            // Tam 6 Fotoğraf: 5 Yatay (landscape) + Sadece 1 Dik (Photo 5 - Orta Sağ)
+            photos: [
+                {
+                    id: 1,
+                    orientation: "landscape",
+                    url: "1000082426.jpg",
+                    fallback: createFallbackSvg("landscape", "#2a1b3d", "#110d24", 1)
+                },
+                {
+                    id: 2,
+                    orientation: "landscape",
+                    url: "1000082429.jpg",
+                    fallback: createFallbackSvg("landscape", "#1b2c4a", "#0c1324", 2)
+                },
+                {
+                    id: 3,
+                    orientation: "landscape",
+                    url: "1000082431.jpg",
+                    fallback: createFallbackSvg("landscape", "#47182b", "#180a14", 3)
+                },
+                {
+                    id: 4,
+                    orientation: "landscape",
+                    url: "1000082430.jpg",
+                    fallback: createFallbackSvg("landscape", "#22294a", "#0d1124", 4)
+                },
+                {
+                    id: 5,
+                    orientation: "portrait", // TEK DİK FOTOĞRAF (Sağ Orta)
+                    url: "1000082428.jpg",
+                    fallback: createFallbackSvg("portrait", "#3d1a2e", "#140b18", 5)
+                },
+                {
+                    id: 6,
+                    orientation: "landscape",
+                    url: "1000082427.jpg",
+                    fallback: createFallbackSvg("landscape", "#2f1e3d", "#120d1f", 6)
+                }
+            ]
+        };
+
+        /* ==========================================================================
+           MEKTUP VE 6 YAZISIZ FOTOĞRAFI YERLEŞTİRME
+           ========================================================================== */
+        const greetingEl = document.getElementById("letterGreeting");
+        if (greetingEl) {
+            greetingEl.textContent = SURPRISE_CONFIG.letterGreeting;
+        }
+
+        const paragraphsContainer = document.getElementById("letterParagraphs");
+        SURPRISE_CONFIG.letterBody.forEach((text) => {
+            const p = document.createElement("p");
+            p.textContent = text;
+            paragraphsContainer.appendChild(p);
+        });
+
+        const photosLayer = document.getElementById("photosLayer");
+        const lightbox = document.getElementById("lightbox");
+        const lightboxImg = document.getElementById("lightboxImg");
+
+        SURPRISE_CONFIG.photos.slice(0, 6).forEach((photo, idx) => {
+            const card = document.createElement("div");
+            card.className = `photo-card ${photo.orientation === "portrait" ? "is-portrait" : "is-landscape"}`;
+            card.setAttribute("data-index", idx);
+
+            const img = document.createElement("img");
+            img.src = photo.url;
+            img.alt = "";
+            img.onerror = () => {
+                img.src = photo.fallback;
+            };
+
+            card.appendChild(img);
+            card.addEventListener("click", (e) => {
+                e.stopPropagation();
+                lightboxImg.src = img.src;
+                lightbox.classList.add("active");
+            });
+
+            photosLayer.appendChild(card);
+        });
+
+        const mainStage = document.getElementById("mainStage");
+        const envelopeBox = document.getElementById("envelopeBox");
+        const letterCard = document.getElementById("letterCard");
+        const letterContent = letterCard.querySelector(".letter-content");
+        const closeLetterBtn = document.getElementById("closeLetterBtn");
+        let closingTimer = null;
+
+        /* Masaüstünde mektup yüksekliğini metne tam oturacak ve altta boşluk kalmayacak şekilde ölçer */
+        function updateDesktopLetterHeight() {
+            if (window.innerWidth > 900) {
+                const prevAnim = letterCard.style.animation;
+                const prevWidth = letterCard.style.width;
+                const prevHeight = letterCard.style.height;
+
+                letterCard.style.animation = "none";
+                letterCard.style.width = "476px";
+                letterCard.style.height = "auto";
+                const exactHeight = letterContent.offsetHeight;
+
+                letterCard.style.width = prevWidth;
+                letterCard.style.height = prevHeight;
+                letterCard.style.animation = prevAnim;
+                letterCard.style.setProperty("--letter-open-height", exactHeight + "px");
+            }
+        }
+
+        function openEnvelope() {
+            if (mainStage.classList.contains("is-open") || mainStage.classList.contains("is-closing")) {
+                return;
+            }
+            updateDesktopLetterHeight();
+            mainStage.classList.add("is-open");
+        }
+
+        function closeEnvelope(e) {
+            if (e) e.stopPropagation();
+            if (!mainStage.classList.contains("is-open")) return;
+
+            if (closingTimer) {
+                clearTimeout(closingTimer);
+            }
+            mainStage.classList.add("is-closing");
+            mainStage.classList.remove("is-open");
+            lightbox.classList.remove("active");
+
+            // Tüm kapanış aşamaları (1.70s) bittikten sonra temiz duruma döner
+            closingTimer = setTimeout(() => {
+                mainStage.classList.remove("is-closing");
+                closingTimer = null;
+            }, 1720);
+        }
+
+        envelopeBox.addEventListener("click", openEnvelope);
+        envelopeBox.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openEnvelope();
+            }
+        });
+        closeLetterBtn.addEventListener("click", closeEnvelope);
+
+        lightbox.addEventListener("click", () => {
+            lightbox.classList.remove("active");
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                if (lightbox.classList.contains("active")) {
+                    lightbox.classList.remove("active");
+                } else if (mainStage.classList.contains("is-open")) {
+                    closeEnvelope();
+                }
+            }
+        });
+
+        /* ==========================================================================
+           ARKA PLAN YILDIZLAR VE HAFİF KAR TANELERİ (SKY CANVAS)
+           ========================================================================== */
+        const skyCanvas = document.getElementById("sky-canvas");
+        const skyCtx = skyCanvas.getContext("2d");
+        let skyW = 0, skyH = 0;
+        let stars = [], snow = [];
+
+        function resizeSky() {
+            skyW = skyCanvas.width = window.innerWidth;
+            skyH = skyCanvas.height = window.innerHeight;
+            stars = [];
+            snow = [];
+
+            const starCount = Math.floor((skyW * skyH) / 11500);
+            const snowCount = Math.floor((skyW * skyH) / 22000);
+
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * skyW,
+                    y: Math.random() * (skyH * 0.88),
+                    r: Math.random() * 1.45 + 0.3,
+                    a: Math.random(),
+                    va: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1)
+                });
+            }
+
+            for (let i = 0; i < snowCount; i++) {
+                snow.push({
+                    x: Math.random() * skyW,
+                    y: Math.random() * skyH,
+                    r: Math.random() * 2.0 + 0.6,
+                    vy: Math.random() * 0.45 + 0.18,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    a: Math.random() * 0.45 + 0.15
+                });
+            }
+        }
+
+        function drawSky() {
+            skyCtx.clearRect(0, 0, skyW, skyH);
+
+            for (const s of stars) {
+                s.a += s.va;
+                if (s.a > 1) { s.a = 1; s.va *= -1; }
+                if (s.a < 0.15) { s.a = 0.15; s.va *= -1; }
+                skyCtx.beginPath();
+                skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                skyCtx.fillStyle = `rgba(248, 232, 188, ${s.a * 0.8})`;
+                skyCtx.fill();
+            }
+
+            for (const p of snow) {
+                p.y += p.vy;
+                p.x += p.vx + Math.sin(p.y * 0.012) * 0.14;
+                if (p.y > skyH) { p.y = -4; p.x = Math.random() * skyW; }
+                if (p.x > skyW) p.x = 0;
+                if (p.x < 0) p.x = skyW;
+
+                skyCtx.beginPath();
+                skyCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                skyCtx.fillStyle = `rgba(255, 252, 246, ${p.a})`;
+                skyCtx.fill();
+            }
+        }
+
+        /* ==========================================================================
+           KISA BOYLU, GENİŞ ARALIKLI VE 6 FARKLI TÜRDEN OLUŞAN BOTANİK BAHÇE (CANVAS)
+           ========================================================================== */
+        const gardenCanvas = document.getElementById("garden-canvas");
+        const gCtx = gardenCanvas.getContext("2d");
+        let gW = 0, gH = 0, dpr = 1;
+        let flowers = [];
+        let grassBlades = [];
+        let fireflies = [];
+        let startTime = null;
+
+        const pointer = { x: -9999, y: -9999, active: false };
+        window.addEventListener("mousemove", (e) => {
+            const rect = gardenCanvas.getBoundingClientRect();
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+            pointer.active = e.clientY >= rect.top - 25;
+        });
+        window.addEventListener("mouseleave", () => {
+            pointer.active = false;
+        });
+
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        function easeOutBack(t) {
+            const c1 = 1.45;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        }
+
+        function buildGarden() {
+            const rect = gardenCanvas.getBoundingClientRect();
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            gW = rect.width;
+            gH = rect.height;
+            gardenCanvas.width = Math.round(gW * dpr);
+            gardenCanvas.height = Math.round(gH * dpr);
+
+            const vh = window.innerHeight;
+            const isMobile = gW < 768;
+
+            const count = isMobile ? 7 : 10;
+            const marginX = isMobile ? Math.max(34, gW * 0.065) : Math.max(64, gW * 0.055);
+            const usableW = gW - marginX * 2;
+            const stepX = usableW / (count - 1);
+
+            const speciesOrder = [
+                "lily",
+                "peony",
+                "anemone",
+                "rose",
+                "crocus",
+                "ranunculus",
+                "peony",
+                "rose",
+                "lily",
+                "anemone"
+            ];
+
+            const heightRatios = [0.135, 0.185, 0.152, 0.202, 0.142, 0.178, 0.195, 0.162, 0.182, 0.138];
+
+            flowers = [];
+            for (let i = 0; i < count; i++) {
+                const maxJitter = stepX * 0.14;
+                const jitter = ((i % 2 === 0 ? 1 : -1) * 0.55 + (Math.random() - 0.5) * 0.45) * maxJitter;
+                const baseX = marginX + i * stepX + jitter;
+
+                const ratio = heightRatios[i % heightRatios.length];
+                const stemHeight = Math.min(gH - 36, Math.max(76, vh * ratio));
+
+                const progressNorm = count > 1 ? i / (count - 1) : 0;
+                const delay = 0.2 + progressNorm * 2.25;
+
+                const maxRadiusAllowed = Math.min(31, stepX * 0.33);
+                const headScale = Math.max(0.72, Math.min(1.02, maxRadiusAllowed / 29));
+
+                flowers.push({
+                    x: baseX,
+                    height: stemHeight,
+                    curve: ((i % 2 === 0 ? 1 : -1) * (10 + (i % 3) * 4)),
+                    type: speciesOrder[i % speciesOrder.length],
+                    delay: delay,
+                    scale: headScale,
+                    swayPhase: i * 0.85,
+                    swaySpeed: 1.15 + (i % 4) * 0.16,
+                    swayAmp: 3.5 + (i % 3) * 1.1,
+                    curTilt: 0,
+                    leaves: [
+                        {
+                            t: 0.34,
+                            side: i % 2 === 0 ? -1 : 1,
+                            len: (isMobile ? 22 : 28) * headScale,
+                            wid: (isMobile ? 9 : 11) * headScale,
+                            angle: 0.62
+                        },
+                        {
+                            t: 0.60,
+                            side: i % 2 === 0 ? 1 : -1,
+                            len: (isMobile ? 19 : 24) * headScale,
+                            wid: (isMobile ? 8 : 9.5) * headScale,
+                            angle: 0.56
+                        }
+                    ]
+                });
+            }
+
+            grassBlades = [];
+            const bladeTotal = isMobile ? 48 : 88;
+            for (let i = 0; i < bladeTotal; i++) {
+                const bx = (i / (bladeTotal - 1)) * gW + (Math.random() - 0.5) * 10;
+                const bh = Math.max(22, vh * (0.032 + Math.random() * 0.028));
+                grassBlades.push({
+                    x: bx,
+                    h: Math.min(bh, 54),
+                    lean: (Math.random() - 0.5) * 16,
+                    width: 2.2 + Math.random() * 1.8,
+                    isFern: i % 7 === 0,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 1.3 + Math.random() * 0.8,
+                    delay: (bx / gW) * 1.6,
+                    hueShift: i % 3
+                });
+            }
+
+            fireflies = [];
+            const ffCount = isMobile ? 10 : 18;
+            for (let i = 0; i < ffCount; i++) {
+                fireflies.push({
+                    x: Math.random() * gW,
+                    y: gH - 25 - Math.random() * (gH * 0.72),
+                    r: 1.5 + Math.random() * 1.4,
+                    vy: -(0.16 + Math.random() * 0.24),
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 1.6 + Math.random() * 1.2
+                });
+            }
+        }
+
+        function getQuadPoint(p0, p1, p2, t) {
+            const mt = 1 - t;
+            const x = mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x;
+            const y = mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y;
+            const dx = 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+            const dy = 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+            return { x, y, angle: Math.atan2(dy, dx) };
+        }
+
+        function drawVeinedLeaf(ctx, x, y, angle, len, wid, grow) {
+            if (grow <= 0.01) return;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.scale(grow, grow);
+
+            const grad = ctx.createLinearGradient(0, 0, len, 0);
+            grad.addColorStop(0, "#153d2e");
+            grad.addColorStop(0.55, "#235f47");
+            grad.addColorStop(1, "#378665");
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(len * 0.32, -wid, len * 0.75, -wid * 0.65, len, 0);
+            ctx.bezierCurveTo(len * 0.75, wid * 0.65, len * 0.32, wid, 0, 0);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(2, 0);
+            ctx.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.88, 0);
+            ctx.strokeStyle = "rgba(166, 232, 198, 0.35)";
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawFlowerBloom(ctx, type, bloom, scale, time) {
+            if (bloom <= 0.01) return;
+            ctx.save();
+            ctx.scale(bloom * scale, bloom * scale);
+
+            if (type === "rose") {
+                const outerCount = 7;
+                for (let i = 0; i < outerCount; i++) {
+                    const a = (i / outerCount) * Math.PI * 2 + 0.2;
+                    ctx.save();
+                    ctx.rotate(a);
+                    const g = ctx.createRadialGradient(0, -10, 2, 0, -14, 18);
+                    g.addColorStop(0, "#6e0d22");
+                    g.addColorStop(0.65, "#9e1936");
+                    g.addColorStop(1, "#c72c4d");
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-13, -8, -15, -24, 0, -26);
+                    ctx.bezierCurveTo(15, -24, 13, -8, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                    ctx.restore();
+                }
+                const midCount = 5;
+                for (let i = 0; i < midCount; i++) {
+                    const a = (i / midCount) * Math.PI * 2 + 0.65;
+                    ctx.save();
+                    ctx.rotate(a);
+                    const g = ctx.createRadialGradient(0, -6, 1, 0, -10, 13);
+                    g.addColorStop(0, "#8f132e");
+                    g.addColorStop(0.7, "#cf2b4e");
+                    g.addColorStop(1, "#f25777");
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-10, -5, -11, -17, 0, -18);
+                    ctx.bezierCurveTo(11, -17, 10, -5, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+                ctx.fillStyle = "#b51d3d";
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(-1.5, -1.5, 4.5, 0.2, Math.PI * 1.65);
+                ctx.strokeStyle = "#ff859d";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else if (type === "peony") {
+                const rings = [
+                    { n: 9, r: 27, w: 12, c1: "#b84369", c2: "#e36b91" },
+                    { n: 7, r: 20, w: 10, c1: "#d65880", c2: "#f593b2" },
+                    { n: 5, r: 13, w: 8,  c1: "#eb789c", c2: "#ffc2d5" }
+                ];
+                rings.forEach((ring, rIdx) => {
+                    for (let i = 0; i < ring.n; i++) {
+                        const a = (i / ring.n) * Math.PI * 2 + rIdx * 0.45;
+                        ctx.save();
+                        ctx.rotate(a);
+                        const g = ctx.createRadialGradient(0, -ring.r * 0.35, 2, 0, -ring.r * 0.65, ring.r);
+                        g.addColorStop(0, ring.c1);
+                        g.addColorStop(1, ring.c2);
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.bezierCurveTo(-ring.w, -ring.r * 0.4, -ring.w * 1.15, -ring.r, 0, -ring.r * 1.05);
+                        ctx.bezierCurveTo(ring.w * 1.15, -ring.r, ring.w, -ring.r * 0.4, 0, 0);
+                        ctx.fillStyle = g;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+                ctx.beginPath();
+                ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+                ctx.fillStyle = "#ffe396";
+                ctx.fill();
+            } else if (type === "lily") {
+                const count = 6;
+                for (let i = 0; i < count; i++) {
+                    const a = (i / count) * Math.PI * 2 - Math.PI / 2;
+                    ctx.save();
+                    ctx.rotate(a);
+                    const g = ctx.createLinearGradient(0, 0, 0, -28);
+                    g.addColorStop(0, "#d6cce8");
+                    g.addColorStop(0.45, "#f5f2fa");
+                    g.addColorStop(1, "#ffffff");
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-11, -9, -10, -22, 0, -29);
+                    ctx.bezierCurveTo(10, -22, 11, -9, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, -3);
+                    ctx.lineTo(0, -23);
+                    ctx.strokeStyle = "rgba(182, 162, 214, 0.42)";
+                    ctx.lineWidth = 0.85;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                for (let i = 0; i < 8; i++) {
+                    const sa = (i / 8) * Math.PI * 2 + Math.sin(time * 2 + i) * 0.05;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(sa) * 7.5, Math.sin(sa) * 7.5);
+                    ctx.strokeStyle = "rgba(232, 199, 123, 0.75)";
+                    ctx.lineWidth = 0.9;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(sa) * 8, Math.sin(sa) * 8, 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = "#ffe082";
+                    ctx.fill();
+                }
+            } else if (type === "anemone") {
+                const count = 8;
+                for (let i = 0; i < count; i++) {
+                    const a = (i / count) * Math.PI * 2 + 0.15;
+                    ctx.save();
+                    ctx.rotate(a);
+                    const g = ctx.createLinearGradient(0, 0, 0, -27);
+                    g.addColorStop(0, "#5e469c");
+                    g.addColorStop(0.55, "#8b72cf");
+                    g.addColorStop(1, "#bca8f5");
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-9.5, -10, -8.5, -24, 0, -27);
+                    ctx.bezierCurveTo(8.5, -24, 9.5, -10, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+                ctx.fillStyle = "#1d1438";
+                ctx.fill();
+
+                for (let i = 0; i < 10; i++) {
+                    const pa = (i / 10) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(pa) * 7.5, Math.sin(pa) * 7.5, 1.3, 0, Math.PI * 2);
+                    ctx.fillStyle = "#f7d57c";
+                    ctx.fill();
+                }
+            } else if (type === "ranunculus") {
+                const layers = [
+                    { n: 8, r: 25, w: 11, c1: "#d97b24", c2: "#f5a742" },
+                    { n: 6, r: 18, w: 9.5, c1: "#ed9736", c2: "#ffc86b" },
+                    { n: 5, r: 11, w: 7,   c1: "#f7b44f", c2: "#ffe69e" }
+                ];
+                layers.forEach((ly, idx) => {
+                    for (let i = 0; i < ly.n; i++) {
+                        const a = (i / ly.n) * Math.PI * 2 + idx * 0.5;
+                        ctx.save();
+                        ctx.rotate(a);
+                        const g = ctx.createRadialGradient(0, -ly.r * 0.4, 1, 0, -ly.r * 0.6, ly.r);
+                        g.addColorStop(0, ly.c1);
+                        g.addColorStop(1, ly.c2);
+                        ctx.beginPath();
+                        ctx.arc(0, -ly.r * 0.52, ly.w, 0, Math.PI * 2);
+                        ctx.fillStyle = g;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+                ctx.beginPath();
+                ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+                ctx.fillStyle = "#fff3b8";
+                ctx.fill();
+            } else {
+                const count = 6;
+                for (let i = 0; i < count; i++) {
+                    const a = (i / count) * Math.PI * 2;
+                    ctx.save();
+                    ctx.rotate(a);
+                    const g = ctx.createLinearGradient(0, 0, 0, -27);
+                    g.addColorStop(0, "#2c4c96");
+                    g.addColorStop(0.55, "#4f7be0");
+                    g.addColorStop(1, "#9bc0ff");
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-9, -8, -8, -22, 0, -27);
+                    ctx.bezierCurveTo(8, -22, 9, -8, 0, 0);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                    ctx.restore();
+                }
+                const core = ctx.createRadialGradient(0, 0, 1, 0, 0, 6.5);
+                core.addColorStop(0, "#fff6cc");
+                core.addColorStop(0.7, "#f0b942");
+                core.addColorStop(1, "rgba(240, 185, 66, 0)");
+                ctx.beginPath();
+                ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+                ctx.fillStyle = core;
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawGarden(elapsedSec) {
+            gCtx.save();
+            gCtx.scale(dpr, dpr);
+            gCtx.clearRect(0, 0, gW, gH);
+
+            const mist = gCtx.createLinearGradient(0, gH - 42, 0, gH);
+            mist.addColorStop(0, "rgba(15, 38, 36, 0)");
+            mist.addColorStop(1, "rgba(15, 38, 36, 0.52)");
+            gCtx.fillStyle = mist;
+            gCtx.fillRect(0, gH - 42, gW, 42);
+
+            for (const fl of flowers) {
+                const localT = elapsedSec - fl.delay;
+                if (localT <= 0) continue;
+
+                const stemProg = easeOutCubic(Math.min(1, localT / 1.05));
+                const leafProg = easeOutBack(Math.max(0, Math.min(1, (localT - 0.35) / 0.85)));
+                const bloomProg = easeOutBack(Math.max(0, Math.min(1, (localT - 0.55) / 1.0)));
+
+                const breeze = Math.sin(elapsedSec * fl.swaySpeed + fl.swayPhase) * fl.swayAmp;
+                let targetHover = 0;
+                if (pointer.active) {
+                    const dx = fl.x - pointer.x;
+                    if (Math.abs(dx) < 110) {
+                        const influence = 1 - Math.abs(dx) / 110;
+                        targetHover = (dx >= 0 ? 1 : -1) * influence * 7.5;
+                    }
+                }
+                fl.curTilt += (targetHover - fl.curTilt) * 0.08;
+
+                const totalOffsetX = breeze + fl.curTilt;
+                const p0 = { x: fl.x, y: gH + 4 };
+                const curH = fl.height * stemProg;
+                const p1 = {
+                    x: fl.x + fl.curve * stemProg + totalOffsetX * 0.45,
+                    y: gH - curH * 0.52
+                };
+                const p2 = {
+                    x: fl.x + totalOffsetX,
+                    y: gH - curH
+                };
+
+                const stemGrad = gCtx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
+                stemGrad.addColorStop(0, "#123628");
+                stemGrad.addColorStop(0.6, "#1f5942");
+                stemGrad.addColorStop(1, "#317d5e");
+
+                gCtx.beginPath();
+                gCtx.moveTo(p0.x, p0.y);
+                gCtx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+                gCtx.strokeStyle = stemGrad;
+                gCtx.lineWidth = 2.7 * fl.scale;
+                gCtx.lineCap = "round";
+                gCtx.stroke();
+
+                for (const lf of fl.leaves) {
+                    if (stemProg >= lf.t) {
+                        const pt = getQuadPoint(p0, p1, p2, lf.t);
+                        const leafAngle = pt.angle + lf.side * lf.angle + Math.sin(elapsedSec * 1.8 + fl.swayPhase) * 0.05;
+                        drawVeinedLeaf(gCtx, pt.x, pt.y, leafAngle, lf.len, lf.wid, leafProg);
+                    }
+                }
+
+                const headRot = (totalOffsetX * 0.022);
+                gCtx.save();
+                gCtx.translate(p2.x, p2.y);
+                gCtx.rotate(headRot);
+                drawFlowerBloom(gCtx, fl.type, bloomProg, fl.scale, elapsedSec);
+                gCtx.restore();
+            }
+
+            const bladePalette = ["#12382a", "#194d39", "#22634a"];
+            for (const b of grassBlades) {
+                const bt = elapsedSec - b.delay;
+                if (bt <= 0) continue;
+                const grow = easeOutCubic(Math.min(1, bt / 0.85));
+                const wave = Math.sin(elapsedSec * b.speed + b.phase) * 4.5;
+                const tipX = b.x + b.lean * grow + wave;
+                const tipY = gH - b.h * grow;
+
+                gCtx.beginPath();
+                gCtx.moveTo(b.x - b.width * 0.5, gH + 2);
+                gCtx.quadraticCurveTo(b.x + b.lean * 0.35, gH - b.h * 0.52 * grow, tipX, tipY);
+                gCtx.quadraticCurveTo(b.x + b.lean * 0.35 + b.width * 0.6, gH - b.h * 0.52 * grow, b.x + b.width * 0.5, gH + 2);
+                gCtx.fillStyle = bladePalette[b.hueShift];
+                gCtx.fill();
+
+                if (b.isFern && grow > 0.6) {
+                    for (let k = 1; k <= 3; k++) {
+                        const ft = k * 0.24;
+                        const fx = b.x + (tipX - b.x) * ft;
+                        const fy = gH - (gH - tipY) * ft;
+                        gCtx.beginPath();
+                        gCtx.ellipse(fx - 3.5, fy, 3.8, 1.5, -0.45, 0, Math.PI * 2);
+                        gCtx.ellipse(fx + 3.5, fy, 3.8, 1.5, 0.45, 0, Math.PI * 2);
+                        gCtx.fillStyle = "#266e52";
+                        gCtx.fill();
+                    }
+                }
+            }
+
+            for (const ff of fireflies) {
+                ff.phase += 0.025 * ff.speed;
+                ff.y += ff.vy;
+                ff.x += Math.sin(ff.phase) * 0.35;
+
+                if (ff.y < 14) {
+                    ff.y = gH - 16;
+                    ff.x = Math.random() * gW;
+                }
+
+                const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(ff.phase * 1.6));
+                const grad = gCtx.createRadialGradient(ff.x, ff.y, 0, ff.x, ff.y, ff.r * 3.4);
+                grad.addColorStop(0, `rgba(255, 232, 155, ${alpha})`);
+                grad.addColorStop(1, "rgba(255, 232, 155, 0)");
+
+                gCtx.beginPath();
+                gCtx.arc(ff.x, ff.y, ff.r * 3.4, 0, Math.PI * 2);
+                gCtx.fillStyle = grad;
+                gCtx.fill();
+            }
+
+            gCtx.restore();
+        }
+
+        /* ==========================================================================
+           ANA ANİMASYON DÖNGÜSÜ (WINDOW.ONLOAD İLE BAŞLAR)
+           ========================================================================== */
+        function animateLoop(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const elapsedSec = (timestamp - startTime) / 1000;
+
+            drawSky();
+            drawGarden(elapsedSec);
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        window.addEventListener("resize", () => {
+            resizeSky();
+            buildGarden();
+            updateDesktopLetterHeight();
+        });
+
+        window.onload = function () {
+            resizeSky();
+            buildGarden();
+            updateDesktopLetterHeight();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(updateDesktopLetterHeight);
+            }
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>
